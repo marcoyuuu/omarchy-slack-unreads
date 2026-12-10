@@ -12,7 +12,7 @@ Slack Unreads adds a counter and a popup to the Omarchy bar. The popup shows up 
 ## Install
 
 ```bash
-omarchy plugin add https://github.com/myucordero/omarchy-slack-unreads.git --enable
+omarchy plugin add https://github.com/marcoyuuu/omarchy-slack-unreads.git --enable
 ```
 
 The panel has a **Connect Slack** button, and the setup steps below use your own Slack app.
