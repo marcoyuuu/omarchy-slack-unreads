@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "yu.slack-inbox",
+  "name": "Slack Unreads",
+  "version": "2.0.0",
+  "description": "Verified unread Slack messages and direct links",
+  "kinds": [
+    "service",
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "SlackAlerts.qml",
+    "service": "Service.qml"
+  },
+  "barWidget": {
+    "displayName": "Slack Unreads",
+    "description": "Verified unread Slack messages",
+    "category": "Productivity",
+    "defaultSection": "right",
+    "allowMultiple": false
+  },
+  "keepLoaded": true,
+  "author": "Marco Yu Cordero",
+  "license": "MIT"
+}

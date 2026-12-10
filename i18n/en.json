@@ -1,0 +1,31 @@
+{
+  "title": "Slack",
+  "open": "Open Unreads",
+  "connect": "Connect Slack",
+  "unread": "Unread messages",
+  "partial": "Unread · partial sync",
+  "disconnected": "Slack is not connected",
+  "syncing": "Checking Slack…",
+  "limited": "Slack is limiting requests",
+  "unavailable": "Could not check Slack",
+  "setup": "Authorize the read-only app to see unread messages here.",
+  "retry": "You can open Unreads in Slack.",
+  "empty": "No unread messages.",
+  "noPreviews": "Slack returned no message previews.",
+  "more": {
+    "one": "%1 more message",
+    "other": "%1 more messages"
+  },
+  "partialEmpty": "No unread messages could be confirmed in this check.",
+  "wrongToken": "Slack needs a read-only User OAuth Token",
+  "refresh": "Refresh",
+  "previews": "Previews",
+  "all": "All",
+  "channels": "Channels",
+  "dms": "DMs",
+  "filterPreviews": "%1 previews",
+  "direct": "Direct message",
+  "group": "Group direct message",
+  "lastChecked": "Checked at %1",
+  "retryAt": "Retry after %1"
+}

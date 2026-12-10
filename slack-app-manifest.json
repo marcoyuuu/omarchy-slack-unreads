@@ -1,0 +1,20 @@
+{
+  "display_information": {
+    "name": "Omarchy Slack Unreads",
+    "description": "Personal read-only unread inbox for the Omarchy desktop"
+  },
+  "oauth_config": {
+    "scopes": {
+      "user": [
+        "channels:read",
+        "channels:history",
+        "groups:read",
+        "groups:history",
+        "im:read",
+        "im:history",
+        "mpim:read",
+        "mpim:history"
+      ]
+    }
+  }
+}

@@ -1,0 +1,19 @@
+#!/usr/bin/bash
+set -eu
+
+slack_window() {
+  hyprctl clients -j | jq -r 'first(.[] | select(.class == "slack" and .mapped and (.address | test("^0x[0-9a-f]+$"))) | .address) // empty'
+}
+
+address=$(slack_window)
+if [[ -z $address ]]; then
+  gtk-launch slack
+  for ((attempt=0; attempt<50; ++attempt)); do
+    address=$(slack_window)
+    [[ -n $address ]] && break
+    sleep 0.2
+  done
+fi
+[[ -n $address ]] || exit 1
+hyprctl -q dispatch "hl.dsp.focus({ window = \"address:$address\" })"
+hyprctl -q dispatch "hl.dsp.send_shortcut({ mods = \"CTRL+SHIFT\", key = \"a\", window = \"address:$address\" })"

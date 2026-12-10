@@ -1,0 +1,31 @@
+{
+  "title": "Slack",
+  "open": "Abrir No leídos",
+  "connect": "Conectar Slack",
+  "unread": "Mensajes sin leer",
+  "partial": "Sin leer · sincronización parcial",
+  "disconnected": "Slack no está conectado",
+  "syncing": "Consultando Slack…",
+  "limited": "Slack está limitando las consultas",
+  "unavailable": "No se pudo consultar Slack",
+  "setup": "Autoriza la app de solo lectura para ver aquí los mensajes sin leer.",
+  "retry": "Puedes abrir No leídos en Slack.",
+  "empty": "No tienes mensajes sin leer.",
+  "noPreviews": "Slack no devolvió vistas previas.",
+  "more": {
+    "one": "%1 mensaje más",
+    "other": "%1 mensajes más"
+  },
+  "partialEmpty": "No se pudieron confirmar mensajes sin leer en esta consulta.",
+  "wrongToken": "Slack necesita un token OAuth de usuario de solo lectura",
+  "refresh": "Actualizar",
+  "previews": "Vistas previas",
+  "all": "Todas",
+  "channels": "Canales",
+  "dms": "MD",
+  "filterPreviews": "Vistas previas: %1",
+  "direct": "Mensaje directo",
+  "group": "Mensaje directo grupal",
+  "lastChecked": "Consultado a las %1",
+  "retryAt": "Reintento a partir de las %1"
+}
