@@ -97,7 +97,7 @@ BarWidget {
       canRefresh: root.source?.canRefresh ?? false
       onRefreshRequested: root.source?.refresh(true)
       canConnect: !root.busy && root.snapshot.status === "disconnected"
-      onOpenThreads: root.launchAfterClose([root.localPath("open-unreads"), "threads"])
+      onOpenThreads: root.launchAfterClose([root.localPath("open-view"), "threads"])
       onOpenSlack: root.launchAfterClose([root.localPath("open-unreads")])
       onConnectSlack: {
         if (root.wrongToken) root.launchAfterClose(["xdg-open", "https://api.slack.com/apps"])

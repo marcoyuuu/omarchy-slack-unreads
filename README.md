@@ -4,14 +4,14 @@ Slack Unreads adds a counter and a popup to the Omarchy bar. The popup shows up 
 
 ![Slack inbox with fictional channel and direct message previews](preview.png)
 
-The bar hides the number when there are no unread messages. Open the Slack icon to check sync status or refresh. Filter counts cover the previews shown, while the badge counts all confirmed unread messages. Use **Threads** or **Unreads** to jump to the corresponding view in the active Slack workspace.
+The bar hides the number when there are no unread messages. Open the Slack icon to check sync status or refresh. Filter counts cover the previews shown, while the badge counts all confirmed unread messages. Use **Threads** or **Unreads** to jump to the corresponding view in the most recently focused Slack window.
 
 ## Requirements
 
 - Omarchy 4.6.0 with the Quickshell bar.
 - Python 3, `xdg-open`, and `secret-tool` (Arch package `libsecret`) with an unlocked Secret Service keyring.
 - Permission to install a custom Slack app in the workspace you want to check.
-- Slack Desktop with the `slack.desktop` launcher, `gtk-launch`, `jq` and `hyprctl`. Previews use native Slack links. Threads and Unreads focus a Slack window (class `slack`) and send Ctrl+Shift+T or Ctrl+Shift+A. Browser-only Slack setups cannot open these destinations.
+- Slack Desktop with the `slack.desktop` launcher, `gtk-launch`, `jq` and `hyprctl`. Previews use native Slack links. Threads and Unreads focus a Slack window (class `slack`, case-insensitive) and send Ctrl+Shift+T or Ctrl+Shift+A. Browser-only Slack setups cannot open these destinations.
 
 ## Install
 
@@ -29,11 +29,15 @@ Run these commands from the folder containing this README. If the plugin ID is a
 plugin_dir="${XDG_CONFIG_HOME:-$HOME/.config}/omarchy/plugins/yu.slack-inbox"
 if [[ ! -e $plugin_dir && ! -L $plugin_dir ]]; then
   mkdir -p "$plugin_dir/i18n"
-  cp -p Inbox.qml Service.qml SlackAlerts.qml manifest.json open-unreads open_setup.py read_unreads.py slack-app-manifest.json "$plugin_dir/"
+  cp -p Inbox.qml Service.qml SlackAlerts.qml manifest.json open-unreads open-view open_setup.py read_unreads.py slack-app-manifest.json "$plugin_dir/"
   cp -p i18n/{en,es}.json "$plugin_dir/i18n/"
   omarchy plugin validate "$plugin_dir" && omarchy bar put yu.slack-inbox --section right
 fi
 ```
+
+## Updating
+
+For a Git-managed install, run `omarchy plugin update yu.slack-inbox`. Restart the shell with `omarchy restart shell` after updating or rolling back so the widget and helpers run the same version. Previews from a cached 2.0 scan are read-only until the next refresh. A 2.0 widget uses its original HTTPS behavior until reloaded.
 
 ## Connect Slack
 

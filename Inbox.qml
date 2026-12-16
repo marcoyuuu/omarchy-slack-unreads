@@ -222,7 +222,7 @@ Item {
         delegate: Rectangle {
           id: messageCard
           required property var modelData
-          readonly property bool linkAvailable: typeof modelData.url === "string" && modelData.url !== ""
+          readonly property bool linkAvailable: typeof modelData.desktopUrl === "string" && modelData.desktopUrl !== ""
           activeFocusOnTab: linkAvailable
           readonly property string displayTitle: modelData.kind === "direct" && modelData.title === "Direct message" ? strings.t("direct")
             : modelData.kind === "group" && modelData.title === "Group direct message" ? strings.t("group") : modelData.title
@@ -234,10 +234,10 @@ Item {
             else if (y + height > scroller.contentY + scroller.height)
               scroller.contentY = Math.max(0, y + height - scroller.height)
           }
-          Accessible.onPressAction: if (linkAvailable) root.openMessage(modelData.url)
-          Keys.onReturnPressed: if (linkAvailable) root.openMessage(modelData.url)
-          Keys.onEnterPressed: if (linkAvailable) root.openMessage(modelData.url)
-          Keys.onSpacePressed: if (linkAvailable) root.openMessage(modelData.url)
+          Accessible.onPressAction: if (linkAvailable) root.openMessage(modelData.desktopUrl)
+          Keys.onReturnPressed: if (linkAvailable) root.openMessage(modelData.desktopUrl)
+          Keys.onEnterPressed: if (linkAvailable) root.openMessage(modelData.desktopUrl)
+          Keys.onSpacePressed: if (linkAvailable) root.openMessage(modelData.desktopUrl)
 
           HoverHandler {
             id: hover
@@ -248,7 +248,7 @@ Item {
           TapHandler {
             id: tap
             enabled: messageCard.linkAvailable
-            onTapped: root.openMessage(messageCard.modelData.url)
+            onTapped: root.openMessage(messageCard.modelData.desktopUrl)
           }
 
           width: messagesColumn.width
