@@ -16,10 +16,11 @@ local windows = {
 local calls = 0
 hl = {
   get_windows=function() return os.getenv('EMPTY') and {} or windows end,
-  dsp={focus=function(t) return t end, send_shortcut=function(t) return t end},
+  dsp={focus=function(t) t.kind="focus"; return t end, send_shortcut=function(t) t.kind="shortcut"; return t end},
   dispatch=function(t)
     calls = calls + 1
     assert(t.window == target)
+    assert(t.kind == (calls == 1 and "focus" or "shortcut"))
     if calls == 2 then assert(t.mods == 'CTRL+SHIFT' and t.key == os.getenv('KEY')) end
   end
 }
