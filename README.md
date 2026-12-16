@@ -1,10 +1,12 @@
 # Slack Unreads for Omarchy
 
-Slack Unreads adds a counter and a popup to the Omarchy bar. The popup shows up to six recent unread-message previews from channels and DMs. Click a preview to open that message in Slack.
+Slack Unreads adds a counter and a popup to the Omarchy bar. The popup shows up to six recent unread-message previews from channels and DMs. Click a preview to send a native message link to Slack Desktop. Slack controls whether the conversation scrolls to the exact message.
 
 ![Slack inbox with fictional channel and direct message previews](preview.png)
 
 The bar hides the number when there are no unread messages. Open the Slack icon to check sync status or refresh. Filter counts cover the previews shown, while the badge counts all confirmed unread messages. Use **Threads** or **Unreads** to jump to the corresponding view in the most recently focused Slack window.
+
+If Slack starts slowly, wait for the workspace to load and select the view again. A newer selection cancels a pending shortcut while Slack starts. Cold-start shortcuts and exact message positioning have been tested with simulated inputs only.
 
 ## Requirements
 

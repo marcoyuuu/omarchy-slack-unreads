@@ -4,20 +4,34 @@ set -euo pipefail
 case ${1:-unreads} in
   unreads) key=a ;;
   threads) key=t ;;
+  message) [[ ${2:-} =~ ^slack://channel[?]team=T[A-Z0-9]+\&id=[CDG][A-Z0-9]+\&message=[0-9]{1,16}[.][0-9]{1,6}$ ]] || exit 2 ;;
   *) exit 2 ;;
 esac
 
-# Bound the whole request, including time spent waiting for another click.
-if [[ ${2:-} != --worker ]]; then
-  exec timeout -k 1s 15s "$0" "${1:-unreads}" --worker
+# One process group bounds the request, including compositor calls.
+if [[ ${3:-} != --worker ]]; then
+  exec timeout -k 1s 20s "$0" "${1:-unreads}" "${2:-}" --worker
 fi
-# The worker owns the session lock even if its timeout supervisor exits.
+SECONDS=0
 umask 077
-exec 9>>"${XDG_RUNTIME_DIR:?}/yu.slack-inbox.navigation.lock"
-flock -w 12 9
+state="${XDG_RUNTIME_DIR:?}/yu.slack-inbox.navigation"
+exec 9>>"$state.lock"
+# Serialize only registration and dispatch. A slow start must not block a new selection.
+flock -w 5 9
+printf '%s\n' "$$" > "$state.latest"
+if [[ ${1:-} == message ]]; then
+  timeout --foreground -k 1 3 gtk-launch slack "$2" 9>&-
+  exit
+fi
+flock -u 9
+
+current() {
+  [[ $(<"$state.latest") == "$$" ]] || exit 0
+  (( SECONDS < 17 )) || exit 1
+}
 
 slack_window() {
-  timeout -k 1 2 hyprctl clients -j 9>&- | timeout -k 1 2 jq -r '[.[] | select(((.class // "") | ascii_downcase) == "slack" and .mapped
+  timeout --foreground -k 1 2 hyprctl clients -j 9>&- | timeout --foreground -k 1 2 jq -r '[.[] | select(((.class // "") | ascii_downcase) == "slack" and .mapped
     and ((.address // "") | test("^0x[0-9a-f]+$")))]
     | min_by(if (.focusHistoryID // -1) >= 0 then .focusHistoryID else 2147483647 end)
     | .address // empty'
@@ -25,13 +39,21 @@ slack_window() {
 
 address=$(slack_window)
 if [[ -z $address ]]; then
-  timeout -k 1 4 gtk-launch slack 9>&-
-  for ((attempt=0; attempt<50; ++attempt)); do
+  current
+  timeout --foreground -k 1 4 gtk-launch slack 9>&-
+  for ((attempt=0; attempt<75; ++attempt)); do
+    current
     address=$(slack_window)
-    [[ -n $address ]] && break
+    if [[ -n $address ]]; then sleep 1; break; fi
     sleep 0.2
   done
 fi
+current
 [[ -n $address ]] || exit 1
-timeout -k 1 2 hyprctl -q dispatch "hl.dsp.focus({ window = \"address:$address\" })"
-timeout -k 1 2 hyprctl -q dispatch "hl.dsp.send_shortcut({ mods = \"CTRL+SHIFT\", key = \"$key\", window = \"address:$address\" })"
+flock -w 3 9
+current
+[[ $(slack_window) == "$address" ]] || exit 1
+current
+timeout --foreground -k 1 2 hyprctl -q dispatch "hl.dsp.focus({ window = \"address:$address\" })"
+current
+timeout --foreground -k 1 2 hyprctl -q dispatch "hl.dsp.send_shortcut({ mods = \"CTRL+SHIFT\", key = \"$key\", window = \"address:$address\" })"

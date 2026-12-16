@@ -48,15 +48,26 @@ for ((i=0;i<100;i++)); do
   sleep .01
 done
 [[ -f $scratch/launched ]]
-# The worker must own the runtime lock while waiting for the first window.
-if flock -n "$scratch/yu.slack-inbox.navigation.lock" true; then exit 1; fi
+rm "$scratch/launched"
 ./open-unreads &
 second=$!
+for ((i=0;i<100;i++)); do
+  [[ -f $scratch/launched ]] && break
+  sleep .01
+done
+[[ -f $scratch/launched ]]
 touch "$scratch/ready"
 wait "$first"
 wait "$second"
 mapfile -t keys < <(grep send_shortcut "$scratch/log")
-[[ ${#keys[@]} == 2 && ${keys[0]} == *'key = "t"'* && ${keys[1]} == *'key = "a"'* ]]
+[[ ${#keys[@]} == 1 && ${keys[0]} == *'key = "a"'* ]]
+
+gtk-launch() { printf '%s\n' "$@" > "$scratch/link"; }
+export -f gtk-launch
+uri='slack://channel?team=T123&id=D123&message=123.456'
+./open-view message "$uri"
+[[ $(tail -1 "$scratch/link") == "$uri" ]]
+if ./open-view message 'https://example.org'; then exit 1; fi
 
 hyprctl() { sleep 8; }
 export -f hyprctl
