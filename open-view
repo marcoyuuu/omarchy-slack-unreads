@@ -1,11 +1,17 @@
 #!/usr/bin/bash
-set -eu
+set -euo pipefail
 
 case ${1:-unreads} in
   unreads) key=a ;;
   threads) key=t ;;
   *) exit 2 ;;
 esac
+
+# Keep cold-start polling and shortcut delivery in the same critical section.
+# Close the lock descriptor in the child so Slack cannot inherit it.
+if [[ ${2:-} != --locked ]]; then
+  exec flock --close "$0" "$0" "${1:-unreads}" --locked
+fi
 
 slack_window() {
   hyprctl clients -j | jq -r '[.[] | select(((.class // "") | ascii_downcase) == "slack" and .mapped

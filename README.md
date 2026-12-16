@@ -11,7 +11,7 @@ The bar hides the number when there are no unread messages. Open the Slack icon 
 - Omarchy 4.6.0 with the Quickshell bar.
 - Python 3, `xdg-open`, and `secret-tool` (Arch package `libsecret`) with an unlocked Secret Service keyring.
 - Permission to install a custom Slack app in the workspace you want to check.
-- Slack Desktop with the `slack.desktop` launcher, `gtk-launch`, `jq` and `hyprctl`. Previews use native Slack links. Threads and Unreads focus a Slack window (class `slack`, case-insensitive) and send Ctrl+Shift+T or Ctrl+Shift+A. Browser-only Slack setups cannot open these destinations.
+- Slack Desktop with the `slack.desktop` launcher, `gtk-launch`, `jq`, `flock` and `hyprctl`. Previews use native Slack links. Threads and Unreads focus a Slack window (class `slack`, case-insensitive) and send Ctrl+Shift+T or Ctrl+Shift+A. Browser-only Slack setups cannot open these destinations.
 
 ## Install
 
@@ -36,6 +36,8 @@ fi
 ```
 
 ## Updating
+
+For a manual installation, move the old plugin directory outside the plugins folder as a backup. Repeat the local checkout steps with the new files and restart the shell. Keep the existing keyring entry.
 
 For a Git-managed install, run `omarchy plugin update yu.slack-inbox`. Restart the shell with `omarchy restart shell` after updating or rolling back so the widget and helpers run the same version. Previews from a cached 2.0 scan are read-only until the next refresh. A 2.0 widget uses its original HTTPS behavior until reloaded.
 

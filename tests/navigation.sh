@@ -18,3 +18,33 @@ for view in threads unreads; do
   [[ $output == *'focus({ window = "address:0x2"'* ]]
   [[ $output == *"key = \"$key\", window = \"address:0x2\""* ]]
 done
+
+# A second selection during cold start must finish last.
+export scratch
+scratch=$(mktemp -d)
+trap 'rm -rf "$scratch"' EXIT
+gtk-launch() { touch "$scratch/launched"; }
+hyprctl() {
+  if [[ $1 == clients ]]; then
+    if [[ -f $scratch/ready ]]; then
+      echo '[{"class":"slack","mapped":true,"address":"0x2","focusHistoryID":0}]'
+    else
+      echo '[]'
+    fi
+  else
+    echo "$*" >> "$scratch/log"
+  fi
+}
+export -f gtk-launch hyprctl
+./open-view threads &
+first=$!
+for ((i=0;i<100;i++)); do
+  [[ -f $scratch/launched ]] && break
+  sleep .01
+done
+[[ -f $scratch/launched ]]
+sleep .08
+touch "$scratch/ready"
+./open-unreads
+wait "$first"
+[[ $(tail -1 "$scratch/log") == *'key = "a"'* ]]
