@@ -19,8 +19,8 @@ for _, w in ipairs(hl.get_windows()) do
   end
 end
 if not best then return 'launch' end
-hl.dispatch(hl.dsp.focus({window = best}))
-hl.dispatch(hl.dsp.send_shortcut({mods = 'CTRL+SHIFT', key = '$key', window = best}))
+if not hl.dispatch(hl.dsp.focus({window = best})).ok then return 'failed' end
+if not hl.dispatch(hl.dsp.send_shortcut({mods = 'CTRL+SHIFT', key = '$key', window = best})).ok then return 'failed' end
 return 'sent'
 ")
 case $result in

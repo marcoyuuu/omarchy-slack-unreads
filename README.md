@@ -39,7 +39,7 @@ fi
 
 ## Updating
 
-For a manual installation, first validate the new checkout with `omarchy plugin validate "$PWD"` and confirm both `open-view` and `open-unreads` are executable. Back up the old plugin directory outside the plugins folder before replacing it. Repeat the local checkout steps with the new files. If copying fails or either helper is missing, move the incomplete copy aside and restore your backup. Keep the existing keyring entry.
+For a manual installation, first validate the new checkout with `omarchy plugin validate "$PWD"` and confirm both `open-view` and `open-unreads` are executable. Move the old plugin directory outside the plugins folder as a backup so the directory guard lets the new copy install. Repeat the local checkout steps with the new files. If copying fails or either helper is missing, move the incomplete copy aside and restore your backup. Keep the existing keyring entry.
 
 For a Git-managed install, back up local work first. Omarchy can discard edits when rolling back a failed validation. Run `git -C "${XDG_CONFIG_HOME:-$HOME/.config}/omarchy/plugins/yu.slack-inbox" status --short` and proceed only if it succeeds with no output. Then run `omarchy plugin update yu.slack-inbox`.
 

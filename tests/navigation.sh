@@ -22,10 +22,11 @@ hl = {
     assert(t.window == target)
     assert(t.kind == (calls == 1 and "focus" or "shortcut"))
     if calls == 2 then assert(t.mods == 'CTRL+SHIFT' and t.key == os.getenv('KEY')) end
+    return {ok = os.getenv("REJECT") ~= t.kind}
   end
 }
 local result = assert(load(arg[1]))()
-assert(calls == (os.getenv('EMPTY') and 0 or 2))
+assert(calls == (os.getenv('EMPTY') and 0 or os.getenv('REJECT') == 'focus' and 1 or 2))
 print(result)
 LUA
 }
@@ -35,3 +36,6 @@ KEY=t ./open-view threads
 KEY=a ./open-unreads
 [[ $(EMPTY=1 ./open-view threads) == launched ]]
 if ./open-view invalid; then exit 1; fi
+for kind in focus shortcut; do
+  if KEY=t REJECT=$kind ./open-view threads; then exit 1; fi
+done
