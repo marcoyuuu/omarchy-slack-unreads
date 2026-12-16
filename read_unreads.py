@@ -507,7 +507,10 @@ def build_result(token: str) -> dict[str, Any]:
                 "body": item["body"],
                 "kind": item["kind"],
                 "ts": item["ts"],
-                "url": permalink,
+                "url": (
+                    f"slack://channel?team={team_id}&id={item['channel']}"
+                    f"&message={item['ts']}"
+                ),
             }
         )
 

@@ -1,6 +1,7 @@
 {
   "title": "Slack",
-  "open": "Open Unreads",
+  "threads": "Threads",
+  "open": "Unreads",
   "connect": "Connect Slack",
   "unread": "Unread messages",
   "partial": "Unread · partial sync",
@@ -10,7 +11,7 @@
   "unavailable": "Could not check Slack",
   "setup": "Authorize the read-only app to see unread messages here.",
   "retry": "You can open Unreads in Slack.",
-  "empty": "No unread messages.",
+  "empty": "You’re all caught up.",
   "noPreviews": "Slack returned no message previews.",
   "more": {
     "one": "%1 more message",
@@ -27,5 +28,6 @@
   "direct": "Direct message",
   "group": "Group direct message",
   "lastChecked": "Checked at %1",
-  "retryAt": "Retry after %1"
+  "retryAt": "Retry after %1",
+  "loading": "Fetching unread messages…"
 }

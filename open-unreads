@@ -1,6 +1,12 @@
 #!/usr/bin/bash
 set -eu
 
+case ${1:-unreads} in
+  unreads) key=a ;;
+  threads) key=t ;;
+  *) exit 2 ;;
+esac
+
 slack_window() {
   hyprctl clients -j | jq -r 'first(.[] | select(.class == "slack" and .mapped and (.address | test("^0x[0-9a-f]+$"))) | .address) // empty'
 }
@@ -16,4 +22,4 @@ if [[ -z $address ]]; then
 fi
 [[ -n $address ]] || exit 1
 hyprctl -q dispatch "hl.dsp.focus({ window = \"address:$address\" })"
-hyprctl -q dispatch "hl.dsp.send_shortcut({ mods = \"CTRL+SHIFT\", key = \"a\", window = \"address:$address\" })"
+hyprctl -q dispatch "hl.dsp.send_shortcut({ mods = \"CTRL+SHIFT\", key = \"$key\", window = \"address:$address\" })"

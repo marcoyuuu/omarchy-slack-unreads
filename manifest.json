@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "id": "yu.slack-inbox",
   "name": "Slack Unreads",
-  "version": "2.0.0",
-  "description": "Verified unread Slack messages and direct links",
+  "version": "2.1.0",
+  "description": "Preview unread messages and open Threads or Unreads in Slack Desktop",
   "kinds": [
     "service",
     "bar-widget"

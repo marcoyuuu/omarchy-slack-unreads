@@ -2,12 +2,16 @@
 
 Slack Unreads adds a counter and a popup to the Omarchy bar. The popup shows up to six recent unread-message previews from channels and DMs. Click a preview to open that message in Slack.
 
+![Slack inbox with fictional channel and direct message previews](preview.png)
+
+The bar hides the number when there are no unread messages. Open the Slack icon to check sync status or refresh. Filter counts cover the previews shown, while the badge counts all confirmed unread messages. Use **Threads** or **Unreads** to jump to the corresponding view in the active Slack workspace.
+
 ## Requirements
 
 - Omarchy 4.6.0 with the Quickshell bar.
 - Python 3, `xdg-open`, and `secret-tool` (Arch package `libsecret`) with an unlocked Secret Service keyring.
 - Permission to install a custom Slack app in the workspace you want to check.
-- Slack Desktop is required for **Open Unreads**. Message links open through your default HTTPS handler.
+- Slack Desktop with the `slack.desktop` launcher, `gtk-launch`, `jq` and `hyprctl`. Previews use native Slack links. Threads and Unreads focus a Slack window (class `slack`) and send Ctrl+Shift+T or Ctrl+Shift+A. Browser-only Slack setups cannot open these destinations.
 
 ## Install
 

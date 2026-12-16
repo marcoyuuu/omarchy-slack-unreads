@@ -61,13 +61,13 @@ BarWidget {
     id: button
     anchors.fill: parent
     bar: root.bar
-    text: "󰂚"
-    labelText: root.available && !root.vertical && (root.snapshot.status !== "partial" || root.snapshot.count > 0) ? root.countLabel : ""
-    tooltipText: root.available && (root.snapshot.status !== "partial" || root.snapshot.count > 0)
+    text: ""
+    labelText: root.available && !root.vertical && root.snapshot.count > 0 ? root.countLabel : ""
+    tooltipText: strings.t("title") + " · " + (root.available && (root.snapshot.status !== "partial" || root.snapshot.count > 0)
       ? root.countLabel + " · " + root.statusText
-      : root.statusText
+      : root.statusText)
     Accessible.role: Accessible.Button
-    Accessible.name: strings.t("title") + " · " + tooltipText
+    Accessible.name: tooltipText
     Accessible.onPressAction: root.toggle()
     onPressed: function(button) {
       if (button === Qt.LeftButton) root.toggle()
@@ -80,7 +80,7 @@ BarWidget {
     bar: root.bar
     owner: root
     open: root.popupOpen
-    contentWidth: fittedContentWidth(Commons.Style.space(430))
+    contentWidth: fittedContentWidth(Commons.Style.space(440))
     contentHeight: fittedContentHeight(inbox.implicitHeight)
 
     Inbox {
@@ -93,17 +93,19 @@ BarWidget {
       countTotal: root.snapshot.count
       partial: root.snapshot.status === "partial"
       syncDetail: root.syncDetail
+      busy: root.busy
       canRefresh: root.source?.canRefresh ?? false
       onRefreshRequested: root.source?.refresh(true)
       canConnect: !root.busy && root.snapshot.status === "disconnected"
+      onOpenThreads: root.launchAfterClose([root.localPath("open-unreads"), "threads"])
       onOpenSlack: root.launchAfterClose([root.localPath("open-unreads")])
       onConnectSlack: {
         if (root.wrongToken) root.launchAfterClose(["xdg-open", "https://api.slack.com/apps"])
         else root.launchAfterClose(["python3", "-B", root.localPath("open_setup.py")])
       }
       onOpenMessage: function(url) {
-        if (!/^https:\/\/(?:[a-z0-9-]+\.slack\.com\/archives\/|app\.slack\.com\/client\/T[A-Z0-9]+\/)[CDG][A-Z0-9]+\/p[0-9]+$/.test(url)) return
-        root.launchAfterClose(["xdg-open", url])
+        if (!/^slack:\/\/channel\?team=T[A-Z0-9]+&id=[CDG][A-Z0-9]+&message=[0-9]{1,16}\.[0-9]{1,6}$/.test(url)) return
+        root.launchAfterClose(["gtk-launch", "slack", url])
       }
     }
   }

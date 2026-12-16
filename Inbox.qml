@@ -1,5 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
+import Quickshell.Widgets
 import qs.Commons as Commons
 import qs.Ui
 
@@ -12,10 +14,12 @@ Item {
   required property int countTotal
   required property bool partial
   required property bool canConnect
+  property bool busy: false
   property bool canRefresh: false
   property string syncDetail: ""
   signal refreshRequested()
   signal openSlack()
+  signal openThreads()
   signal openMessage(string url)
   signal connectSlack()
 
@@ -27,6 +31,7 @@ Item {
   readonly property var shownPreviews: !mixedPreviews || previewFilter === "all" ? previews
     : previews.filter(alert => previewFilter === "channels" ? alert.kind === "channel"
       : alert.kind === "direct" || alert.kind === "group")
+  onPreviewFilterChanged: scroller.contentY = 0
   onMixedPreviewsChanged: if (!mixedPreviews) previewFilter = "all"
   readonly property int extra: Math.max(0, countTotal - previews.length)
   readonly property color foreground: Commons.Color.popups.text
@@ -34,7 +39,6 @@ Item {
   readonly property color mutedText: Commons.Util.mix(foreground, surface, 0.22)
   readonly property color aubergine: "#4a154b"
   readonly property color brandInk: "#ffffff"
-  readonly property color brandMuted: "#efdaef"
   readonly property color channelBlue: "#36c5f0"
   readonly property color directGreen: "#2eb67d"
   readonly property color otherYellow: "#ecb22e"
@@ -63,89 +67,61 @@ Item {
     Accessible.onPressAction: if (enabled) clicked()
   }
 
-  Rectangle {
+  RowLayout {
     id: header
     width: parent.width
-    height: implicitHeight
-    implicitHeight: heading.implicitHeight + Commons.Style.space(28)
-    gradient: Gradient {
-      orientation: Gradient.Horizontal
-      GradientStop { position: 0; color: "#351036" }
-      GradientStop { position: 1; color: root.aubergine }
+    spacing: Commons.Style.space(10)
+
+    IconImage {
+      implicitSize: Commons.Style.space(36)
+      source: Quickshell.iconPath("slack")
+      Accessible.ignored: true
     }
-    border.color: "#7c427e"
-    radius: Commons.Style.space(13)
-    Accessible.role: Accessible.Grouping
-    Accessible.name: countBadge.visible ? root.countValue + " · " + root.statusText : root.statusText
 
-    RowLayout {
-      id: heading
-      anchors.fill: parent
-      anchors.margins: Commons.Style.space(12)
-      spacing: Commons.Style.space(11)
-
-      Rectangle {
-        Layout.preferredWidth: Commons.Style.space(44)
-        Layout.preferredHeight: width
-        radius: Commons.Style.space(10)
-        color: root.brandInk
-
-        PlainLabel {
-          anchors.centerIn: parent
-          text: "󰂚"
-          color: root.aubergine
-          font.pixelSize: Commons.Style.space(24)
-          Accessible.ignored: true
-        }
-      }
-
-      ColumnLayout {
-        Layout.fillWidth: true
-        spacing: Commons.Style.space(2)
-
+    ColumnLayout {
+      Layout.fillWidth: true
+      spacing: Commons.Style.space(3)
+      RowLayout {
+        spacing: Commons.Style.space(8)
         PlainLabel {
           text: strings.t("title")
-          color: root.brandInk
-          font.pixelSize: Math.round(Commons.Style.font.subtitle * 1.2)
+          font.pixelSize: Commons.Style.font.subtitle
           font.bold: true
         }
-
-        PlainLabel {
-          Layout.fillWidth: true
-          text: root.statusText
-          color: root.brandMuted
-          wrapMode: Text.Wrap
-        }
-
-        PlainLabel {
-          Layout.fillWidth: true
-          visible: text !== ""
-          text: root.syncDetail
-          color: root.brandMuted
-          font.pixelSize: Commons.Style.font.bodySmall
-          wrapMode: Text.Wrap
+        Rectangle {
+          visible: root.available && (!root.partial || root.countTotal > 0)
+          implicitHeight: count.implicitHeight + Commons.Style.space(4)
+          implicitWidth: Math.max(implicitHeight, count.implicitWidth + Commons.Style.space(14))
+          radius: height / 2
+          color: root.countTotal ? "#8b3c85" : root.cardSurface
+          PlainLabel {
+            id: count
+            anchors.centerIn: parent
+            text: root.countValue
+            color: root.countTotal ? root.brandInk : root.foreground
+            font.bold: true
+          }
         }
       }
-
-      Rectangle {
-        id: countBadge
-        visible: root.available && (!root.partial || root.countTotal > 0)
-        Layout.preferredWidth: Math.max(Commons.Style.space(44), count.implicitWidth + Commons.Style.space(18))
-        Layout.preferredHeight: Commons.Style.space(38)
-        radius: Commons.Style.space(10)
-        color: "#6b306c"
-        border.color: "#9b609c"
-
-        PlainLabel {
-          id: count
-          anchors.centerIn: parent
-          text: root.countValue
-          color: root.brandInk
-          font.pixelSize: Math.round(Commons.Style.font.subtitle * 1.45)
-          font.bold: true
-          Accessible.ignored: true
-        }
+      PlainLabel {
+        Layout.fillWidth: true
+        text: [root.statusText, root.syncDetail].filter(Boolean).join(width < Commons.Style.space(290) ? "\n" : "  ·  ")
+        color: root.mutedText
+        font.pixelSize: Commons.Style.font.bodySmall
+        wrapMode: Text.Wrap
       }
+    }
+
+    ActionButton {
+      visible: !root.canConnect
+      enabled: root.canRefresh
+      opacity: enabled || root.busy ? 1 : 0.55
+      iconText: "󰑐"
+      iconSpinning: root.busy
+      horizontalPadding: Commons.Style.space(10)
+      tooltipText: root.busy ? root.statusText : strings.t("refresh")
+      Accessible.name: tooltipText
+      onClicked: root.refreshRequested()
     }
   }
 
@@ -158,17 +134,20 @@ Item {
     spacing: Commons.Style.space(3)
 
     PlainLabel {
-      Layout.fillWidth: true
+      visible: filters.width >= Commons.Style.space(400)
       text: strings.t("previews")
-      font.bold: true
-      elide: Text.ElideRight
+      color: root.mutedText
+      font.pixelSize: Commons.Style.font.bodySmall
     }
 
     Repeater {
       model: ["all", "channels", "dms"]
       delegate: ActionButton {
         required property string modelData
-        text: strings.t(modelData)
+        Layout.fillWidth: true
+        readonly property int total: root.previews.filter(item => modelData === "all"
+          || (modelData === "channels" ? item.kind === "channel" : item.kind === "direct" || item.kind === "group")).length
+        text: strings.t(modelData) + (filters.width >= Commons.Style.space(400) ? "  " + Commons.I18n.formatNumber(total) : "")
         selected: root.previewFilter === modelData
         bordered: selected
         horizontalPadding: Commons.Style.space(6)
@@ -194,10 +173,22 @@ Item {
 
     WheelScroll { flickable: scroller }
 
+    Rectangle {
+      parent: scroller
+      anchors.right: parent.right
+      width: Commons.Style.space(3)
+      height: scroller.height * scroller.visibleArea.heightRatio
+      y: scroller.height * scroller.visibleArea.yPosition
+      visible: scroller.contentHeight > scroller.height
+      radius: width / 2
+      color: root.mutedText
+      opacity: 0.6
+    }
+
     Column {
       id: messagesColumn
-      width: parent.width
-      spacing: Commons.Style.space(7)
+      width: scroller.width - Commons.Style.space(8)
+      spacing: Commons.Style.space(root.canConnect ? 10 : 2)
 
       Rectangle {
         width: parent.width
@@ -212,10 +203,18 @@ Item {
           anchors.centerIn: parent
           width: parent.width - Commons.Style.space(24)
           horizontalAlignment: Text.AlignHCenter
-          text: root.available ? strings.t(root.countTotal ? "noPreviews" : root.partial ? "partialEmpty" : "empty") : strings.t(root.canConnect ? "setup" : "retry")
+          text: root.busy && !root.available ? strings.t("loading") : root.available ? strings.t(root.countTotal ? "noPreviews" : root.partial ? "partialEmpty" : "empty") : strings.t(root.canConnect ? "setup" : "retry")
           color: root.mutedText
           wrapMode: Text.Wrap
         }
+      }
+
+      ActionButton {
+        visible: root.canConnect
+        anchors.horizontalCenter: parent.horizontalCenter
+        text: strings.t("connect")
+        bordered: true
+        onClicked: root.connectSlack()
       }
 
       Repeater {
@@ -247,16 +246,26 @@ Item {
           }
 
           TapHandler {
+            id: tap
             enabled: messageCard.linkAvailable
             onTapped: root.openMessage(messageCard.modelData.url)
           }
 
           width: messagesColumn.width
           height: Math.max(landmark.height, preview.implicitHeight) + Commons.Style.space(20)
-          radius: Commons.Style.space(9)
-          color: hover.hovered || activeFocus
-            ? Commons.Util.mix(root.cardSurface, root.aubergine, 0.28) : root.cardSurface
-          border.color: hover.hovered || activeFocus ? "#c888ca" : root.line
+          radius: Commons.Style.space(7)
+          color: tap.pressed ? Commons.Util.mix(root.surface, root.foreground, 0.17)
+            : hover.hovered || activeFocus ? Commons.Util.mix(root.surface, root.foreground, 0.09) : "transparent"
+          border.color: activeFocus ? root.foreground : "transparent"
+
+          Rectangle {
+            anchors.bottom: parent.bottom
+            anchors.right: parent.right
+            width: preview.width
+            height: 1
+            color: Commons.Util.mix(root.surface, root.foreground, 0.14)
+            visible: !messageCard.activeFocus && !hover.hovered
+          }
 
           Rectangle {
             id: landmark
@@ -313,8 +322,8 @@ Item {
 
               PlainLabel {
                 visible: messageCard.linkAvailable
-                text: "󰏌"
-                color: root.mutedText
+                text: ""
+                color: hover.hovered ? root.foreground : root.mutedText
                 Accessible.ignored: true
               }
             }
@@ -348,28 +357,19 @@ Item {
     spacing: Commons.Style.space(width < Commons.Style.space(290) ? 3 : 8)
 
     ActionButton {
-      visible: !root.canConnect
-      enabled: root.canRefresh
-      opacity: enabled ? 1 : 0.55
-      text: strings.t("refresh")
-      iconText: "󰑐"
+      Layout.fillWidth: true
+      Layout.preferredWidth: 1
+      iconText: "󰍩"
+      text: strings.t("threads")
       bordered: true
-      onClicked: root.refreshRequested()
+      onClicked: root.openThreads()
     }
 
     ActionButton {
-      visible: root.canConnect
-      text: strings.t("connect")
-      foreground: root.foreground
-      bordered: true
-      onClicked: root.connectSlack()
-    }
-
-    Item { Layout.fillWidth: true }
-
-    ActionButton {
+      Layout.fillWidth: true
+      Layout.preferredWidth: 1
       text: strings.t("open")
-      iconText: "󰏌"
+      iconText: "󰇮"
       foreground: root.brandInk
       background: root.aubergine
       accent: "#c888ca"
