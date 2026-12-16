@@ -25,21 +25,30 @@ The panel has a **Connect Slack** button, and the setup steps below use your own
 
 ### Install from a local checkout
 
-Run these commands from the folder containing this README. If the plugin ID is already installed, use that copy and proceed to **Connect Slack**.
+From the checkout, prepare a complete copy outside the live plugins folder. Stop on any error. Use these steps for a new manual install or to replace a manual copy. Keep Git-managed installs on the update path below.
 
 ```bash
-plugin_dir="${XDG_CONFIG_HOME:-$HOME/.config}/omarchy/plugins/yu.slack-inbox"
-if [[ ! -e $plugin_dir && ! -L $plugin_dir ]]; then
-  mkdir -p "$plugin_dir/i18n"
-  cp -p Inbox.qml Service.qml SlackAlerts.qml manifest.json open-unreads open-view open_setup.py read_unreads.py slack-app-manifest.json "$plugin_dir/"
-  cp -p i18n/{en,es}.json "$plugin_dir/i18n/"
-  omarchy plugin validate "$plugin_dir" && omarchy bar put yu.slack-inbox --section right
-fi
+(
+  set -eu
+  config="${XDG_CONFIG_HOME:-$HOME/.config}/omarchy"
+  mkdir -p "$config/plugins"
+  stage=$(mktemp -d "$config/slack-stage.XXXXXXXX")
+  echo "Staging directory $stage"
+  candidate="$stage/yu.slack-inbox"
+  mkdir -p "$candidate/i18n"
+  cp -p Inbox.qml Service.qml SlackAlerts.qml manifest.json open-unreads open-view open_setup.py read_unreads.py slack-app-manifest.json "$candidate/"
+  cp -p i18n/{en,es}.json "$candidate/i18n/"
+  test -x "$candidate/open-view"
+  test -x "$candidate/open-unreads"
+  omarchy plugin validate "$candidate"
+)
 ```
+
+After successful validation, use a file manager to move any existing manual `yu.slack-inbox` folder from the plugins directory to a separate backup directory. Move the staged `yu.slack-inbox` folder into the plugins directory without merging folders. For a new install, run `omarchy bar put yu.slack-inbox --section right`. Restart the shell and check that the popup opens. If the move, registration or activation fails, move the replacement back to staging, restore the backup to its original path if present and restart the shell. Keep the existing keyring entry.
 
 ## Updating
 
-For a manual installation, first validate the new checkout with `omarchy plugin validate "$PWD"` and confirm both `open-view` and `open-unreads` are executable. Move the old plugin directory outside the plugins folder as a backup so the directory guard lets the new copy install. Repeat the local checkout steps with the new files. If copying fails or either helper is missing, move the incomplete copy aside and restore your backup. Keep the existing keyring entry.
+For a manual installation, repeat the staged installation above. Keep the backup until the new version works.
 
 For a Git-managed install, back up local work first. Omarchy can discard edits when rolling back a failed validation. Run `git -C "${XDG_CONFIG_HOME:-$HOME/.config}/omarchy/plugins/yu.slack-inbox" status --short` and proceed only if it succeeds with no output. Then run `omarchy plugin update yu.slack-inbox`.
 
