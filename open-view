@@ -7,14 +7,17 @@ case ${1:-unreads} in
   *) exit 2 ;;
 esac
 
-# Keep cold-start polling and shortcut delivery in the same critical section.
-# Close the lock descriptor in the child so Slack cannot inherit it.
-if [[ ${2:-} != --locked ]]; then
-  exec flock --close "$0" "$0" "${1:-unreads}" --locked
+# Bound the whole request, including time spent waiting for another click.
+if [[ ${2:-} != --worker ]]; then
+  exec timeout -k 1s 15s "$0" "${1:-unreads}" --worker
 fi
+# The worker owns the session lock even if its timeout supervisor exits.
+umask 077
+exec 9>>"${XDG_RUNTIME_DIR:?}/yu.slack-inbox.navigation.lock"
+flock -w 12 9
 
 slack_window() {
-  hyprctl clients -j | jq -r '[.[] | select(((.class // "") | ascii_downcase) == "slack" and .mapped
+  timeout -k 1 2 hyprctl clients -j 9>&- | timeout -k 1 2 jq -r '[.[] | select(((.class // "") | ascii_downcase) == "slack" and .mapped
     and ((.address // "") | test("^0x[0-9a-f]+$")))]
     | min_by(if (.focusHistoryID // -1) >= 0 then .focusHistoryID else 2147483647 end)
     | .address // empty'
@@ -22,7 +25,7 @@ slack_window() {
 
 address=$(slack_window)
 if [[ -z $address ]]; then
-  gtk-launch slack
+  timeout -k 1 4 gtk-launch slack 9>&-
   for ((attempt=0; attempt<50; ++attempt)); do
     address=$(slack_window)
     [[ -n $address ]] && break
@@ -30,5 +33,5 @@ if [[ -z $address ]]; then
   done
 fi
 [[ -n $address ]] || exit 1
-hyprctl -q dispatch "hl.dsp.focus({ window = \"address:$address\" })"
-hyprctl -q dispatch "hl.dsp.send_shortcut({ mods = \"CTRL+SHIFT\", key = \"$key\", window = \"address:$address\" })"
+timeout -k 1 2 hyprctl -q dispatch "hl.dsp.focus({ window = \"address:$address\" })"
+timeout -k 1 2 hyprctl -q dispatch "hl.dsp.send_shortcut({ mods = \"CTRL+SHIFT\", key = \"$key\", window = \"address:$address\" })"

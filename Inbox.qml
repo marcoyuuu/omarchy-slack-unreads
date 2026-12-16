@@ -214,6 +214,8 @@ Item {
         anchors.horizontalCenter: parent.horizontalCenter
         text: strings.t("connect")
         bordered: true
+        onActiveFocusChanged: if (activeFocus)
+          scroller.contentY = Math.max(0, y + height - scroller.height)
         onClicked: root.connectSlack()
       }
 
