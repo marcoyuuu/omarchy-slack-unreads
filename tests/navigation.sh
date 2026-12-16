@@ -1,75 +1,36 @@
 #!/usr/bin/bash
+# Run the compositor callback with a mock window list using the Lua CLI.
 set -eu
 cd "$(dirname "$0")/.."
-export scratch
-scratch=$(mktemp -d)
-trap 'rm -rf "$scratch"' EXIT
-export XDG_RUNTIME_DIR="$scratch" PATH="$scratch:$PATH"
-for cmd in hyprctl gtk-launch; do
-  printf '%s\n' '#!/usr/bin/bash' "$cmd \"\$@\"" > "$scratch/$cmd"
-  chmod +x "$scratch/$cmd"
-done
 hyprctl() {
-  if [[ $1 == clients ]]; then
-    echo '[{"class":"slack","mapped":true,"address":"0x1","focusHistoryID":5},
-           {"class":"Slack","mapped":true,"address":"0x2","focusHistoryID":1},
-           {"class":"slack","mapped":true,"address":"0x3","focusHistoryID":-1},
-           {"class":"other","mapped":true,"address":"0x4","focusHistoryID":0}]'
-  else
-    echo "$*"
-  fi
+  [[ $1 == repl ]] || return 1
+  lua - "$2" <<'LUA'
+local target = {class='Slack', mapped=true, focus_history_id=1}
+local windows = {
+  {class='slack', mapped=true, focus_history_id=5},
+  target,
+  {class='slack', mapped=true, focus_history_id=-1},
+  {class='other', mapped=true, focus_history_id=0},
+  {class='slack', mapped=false, focus_history_id=0}
 }
-export -f hyprctl
-for view in threads unreads; do
-  if [[ $view == threads ]]; then output=$(./open-view threads); key=t
-  else output=$(./open-unreads); key=a; fi
-  [[ $output == *'focus({ window = "address:0x2"'* ]]
-  [[ $output == *"key = \"$key\", window = \"address:0x2\""* ]]
-done
-
-# A second selection during cold start must finish last.
-gtk-launch() { touch "$scratch/launched"; }
-hyprctl() {
-  if [[ $1 == clients ]]; then
-    if [[ -f $scratch/ready ]]; then
-      echo '[{"class":"slack","mapped":true,"address":"0x2","focusHistoryID":0}]'
-    else
-      echo '[]'
-    fi
-  else
-    echo "$*" >> "$scratch/log"
-  fi
+local calls = 0
+hl = {
+  get_windows=function() return os.getenv('EMPTY') and {} or windows end,
+  dsp={focus=function(t) return t end, send_shortcut=function(t) return t end},
+  dispatch=function(t)
+    calls = calls + 1
+    assert(t.window == target)
+    if calls == 2 then assert(t.mods == 'CTRL+SHIFT' and t.key == os.getenv('KEY')) end
+  end
 }
-export -f gtk-launch hyprctl
-./open-view threads &
-first=$!
-for ((i=0;i<100;i++)); do
-  [[ -f $scratch/launched ]] && break
-  sleep .01
-done
-[[ -f $scratch/launched ]]
-rm "$scratch/launched"
-./open-unreads &
-second=$!
-for ((i=0;i<100;i++)); do
-  [[ -f $scratch/launched ]] && break
-  sleep .01
-done
-[[ -f $scratch/launched ]]
-touch "$scratch/ready"
-wait "$first"
-wait "$second"
-mapfile -t keys < <(grep send_shortcut "$scratch/log")
-[[ ${#keys[@]} == 1 && ${keys[0]} == *'key = "a"'* ]]
-
-gtk-launch() { printf '%s\n' "$@" > "$scratch/link"; }
-export -f gtk-launch
-uri='slack://channel?team=T123&id=D123&message=123.456'
-./open-view message "$uri"
-[[ $(tail -1 "$scratch/link") == "$uri" ]]
-if ./open-view message 'https://example.org'; then exit 1; fi
-
-hyprctl() { sleep 8; }
-export -f hyprctl
-if ./open-view threads; then exit 1; fi
-flock -n "$scratch/yu.slack-inbox.navigation.lock" true
+local result = assert(load(arg[1]))()
+assert(calls == (os.getenv('EMPTY') and 0 or 2))
+print(result)
+LUA
+}
+gtk-launch() { [[ $1 == slack ]] && echo launched; }
+export -f hyprctl gtk-launch
+KEY=t ./open-view threads
+KEY=a ./open-unreads
+[[ $(EMPTY=1 ./open-view threads) == launched ]]
+if ./open-view invalid; then exit 1; fi

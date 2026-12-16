@@ -105,7 +105,7 @@ BarWidget {
       }
       onOpenMessage: function(url) {
         if (!/^slack:\/\/channel\?team=T[A-Z0-9]+&id=[CDG][A-Z0-9]+&message=[0-9]{1,16}\.[0-9]{1,6}$/.test(url)) return
-        root.launchAfterClose([root.localPath("open-view"), "message", url])
+        root.launchAfterClose(["gtk-launch", "slack", url])
       }
     }
   }

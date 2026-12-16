@@ -6,14 +6,14 @@ Slack Unreads adds a counter and a popup to the Omarchy bar. The popup shows up 
 
 The bar hides the number when there are no unread messages. Open the Slack icon to check sync status or refresh. Filter counts cover the previews shown, while the badge counts all confirmed unread messages. Use **Threads** or **Unreads** to jump to the corresponding view in the most recently focused Slack window.
 
-If Slack starts slowly, wait for the workspace to load and select the view again. A newer selection cancels a pending shortcut while Slack starts. Cold-start shortcuts and exact message positioning have been tested with simulated inputs only.
+If Slack is closed, either shortcut launches Slack. Once the workspace loads, select the view again. The tests check native link construction and simulate shortcut dispatch. Exact message positioning in Slack Desktop remains unverified.
 
 ## Requirements
 
-- Omarchy 4.6.0 with the Quickshell bar.
+- Omarchy 4.6.1 with the Quickshell bar.
 - Python 3, `xdg-open`, and `secret-tool` (Arch package `libsecret`) with an unlocked Secret Service keyring.
 - Permission to install a custom Slack app in the workspace you want to check.
-- Slack Desktop with the `slack.desktop` launcher, `gtk-launch`, `jq`, `flock` and `hyprctl`. Previews use native Slack links. Threads and Unreads focus a Slack window (class `slack`, case-insensitive) and send Ctrl+Shift+T or Ctrl+Shift+A. Browser-only Slack setups cannot open these destinations.
+- Slack Desktop with the `slack.desktop` launcher, `gtk-launch`, `hyprctl repl` with the Hyprland Lua API. Previews use native Slack links. Threads and Unreads focus a Slack window (class `slack`, case-insensitive) and send Ctrl+Shift+T or Ctrl+Shift+A. Browser-only Slack setups cannot open these destinations.
 
 ## Install
 
